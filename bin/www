@@ -1,0 +1,62 @@
+const app = require('../app');   // Importa la configuración de app.js
+const http = require('http');    // Módulo nativo de Node para crear servidores
+
+// Normaliza el puerto (usa 3000 si no hay otro definido)
+const port = normalizePort(process.env.PORT || '3000');
+app.set('port', port);
+
+// Crea el servidor HTTP con Express
+const server = http.createServer(app);
+
+// Lo pone a escuchar en el puerto
+server.listen(port);
+server.on('error', onError);
+server.on('listening', onListening);
+
+// --- Funciones auxiliares ---
+
+function normalizePort(val) {
+  const portNum = parseInt(val, 10);
+  if (isNaN(portNum)) return val;   // si no es número, lo devuelve tal cual
+  if (portNum >= 0) return portNum; // puerto válido
+  return false;
+}
+
+function onError(error) {
+  if (error.syscall !== 'listen') throw error;
+  const bind = typeof port === 'string' ? 'Pipe ' + port : 'Port ' + port;
+  switch (error.code) {
+    case 'EACCES':
+      console.error(bind + ' requiere privilegios elevados');
+      process.exit(1);
+    case 'EADDRINUSE':
+      console.error(bind + ' ya está en uso');
+      process.exit(1);
+    default:
+      throw error;
+  }
+}
+
+function onListening() {
+  const addr = server.address();
+  const bind = typeof addr === 'string' ? 'pipe ' + addr : 'puerto ' + addr.port;
+  console.log('Servidor escuchando en ' + bind);
+}
+
+/**
+ * Este archivo es el "punto de entrada" del servidor:
+ * 
+ * - Importa la app principal desde app.js (donde están middlewares y rutas).
+ * - Usa el módulo http de Node para crear un servidor que envuelve a Express.
+ * - Define el puerto:
+ *     normalizePort() asegura que sea un número válido (ej: 3000).
+ * - Arranca el servidor con server.listen(port).
+ * - Maneja eventos importantes:
+ *     - 'error' → si el puerto está ocupado o requiere permisos especiales.
+ *     - 'listening' → confirma que el servidor está corriendo y muestra el puerto.
+ * 
+ * En resumen:
+ * app.js = configuración de la aplicación (rutas, middlewares, vistas).
+ * www    = arranque del servidor (qué puerto usar y cómo reaccionar a errores).
+resp:“Es el archivo que arranca el servidor. Importa la configuración de Express desde app.js, crea un servidor HTTP con Node, define el puerto (por defecto 3000), y maneja errores comunes como puerto en uso o falta de permisos. Básicamente, app.js organiza la aplicación y www la pone a correr.” 
+*/
